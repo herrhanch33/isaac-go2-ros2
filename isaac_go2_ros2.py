@@ -4,19 +4,11 @@ import rclpy
 import torch
 import time
 import math
-import argparse
+
 from isaaclab.app import AppLauncher
 
-# add argparse arguments
-parser = argparse.ArgumentParser(description="Tutorial on running the cartpole RL environment.")
-
-# append AppLauncher cli args
-AppLauncher.add_app_launcher_args(parser)
-# parse the arguments
-args_cli = parser.parse_args()
-
-# launch omniverse app
-app_launcher = AppLauncher(args_cli)
+# launch the simulation
+app_launcher = AppLauncher(headless=False)
 simulation_app = app_launcher.app
 
 """Rest everything follows."""
@@ -25,11 +17,11 @@ import torch
 
 from go2.go2_env import Go2RSLEnvCfg, camera_follow
 import env.sim_env as sim_env
-import go2.go2_sensors as go2_sensors
 import omni
 import carb
 import go2.go2_ctrl as go2_ctrl
 import ros2.go2_ros2_bridge as go2_ros2_bridge
+from isaaclab.envs import ManagerBasedRLEnv
 
 FILE_PATH = os.path.join(os.path.dirname(__file__), "cfg")
 @hydra.main(config_path=FILE_PATH, config_name="sim", version_base=None)
@@ -41,8 +33,10 @@ def run_simulator(cfg):
     go2_env_cfg.decimation = math.ceil(1./go2_env_cfg.sim.dt/cfg.freq)
     go2_env_cfg.sim.render_interval = go2_env_cfg.decimation
     go2_ctrl.init_base_vel_cmd(cfg.num_envs)
+
+    env = ManagerBasedRLEnv(cfg=go2_env_cfg)
     # env, policy = go2_ctrl.get_rsl_flat_policy(go2_env_cfg)
-    env, policy = go2_ctrl.get_rsl_rough_policy(go2_env_cfg)
+    _, policy = go2_ctrl.get_rsl_rough_policy(go2_env_cfg)
 
     # Simulation environment
     if (cfg.env_name == "obstacle-dense"):
@@ -60,11 +54,6 @@ def run_simulator(cfg):
     elif (cfg.env_name == "full-warehouse"):
         sim_env.create_full_warehouse_env() # full warehouse
 
-    # Sensor setup
-    sm = go2_sensors.SensorManager(cfg.num_envs)
-    lidar_annotators = sm.add_rtx_lidar()
-    cameras = sm.add_camera(cfg.freq)
-
     # Keyboard control
     system_input = carb.input.acquire_input_interface()
     system_input.subscribe_to_keyboard_events(
@@ -72,7 +61,7 @@ def run_simulator(cfg):
     
     # ROS2 Bridge
     rclpy.init()
-    dm = go2_ros2_bridge.RobotDataManager(env, lidar_annotators, cameras, cfg)
+    dm = go2_ros2_bridge.RobotDataManager(env, cfg)
 
     # Run simulation
     sim_step_dt = float(go2_env_cfg.sim.dt * go2_env_cfg.decimation)
@@ -81,13 +70,12 @@ def run_simulator(cfg):
         start_time = time.time()
         with torch.inference_mode():            
             # control joints
-            actions = policy(obs)
+            actions = policy(obs["policy"])
 
             # step the environment
             obs, _, _, _ = env.step(actions)
 
-            # # ROS2 data
-            dm.pub_ros2_data()
+            # ROS2 data
             rclpy.spin_once(dm)
 
             # Camera follow
@@ -105,6 +93,7 @@ def run_simulator(cfg):
     
     dm.destroy_node()
     rclpy.shutdown()
+    env.close()
     simulation_app.close()
 
 if __name__ == "__main__":

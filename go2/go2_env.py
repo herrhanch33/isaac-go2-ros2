@@ -1,10 +1,10 @@
 from isaaclab.scene import InteractiveSceneCfg
-from isaaclab_assets.robots.unitree import UNITREE_GO2_CFG
+from isaaclab.assets.unitree import UNITREE_GO2_CFG
 
-from isaaclab.sensors import RayCasterCfg, patterns, ContactSensorCfg
+from isaaclab.sensors import RayCasterCfg, patterns, ContactSensorCfg, CameraCfg, LidarCfg
 from isaaclab.utils import configclass
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
-import isaaclab.sim as sim_utils
+from isaaclab.sim.spawners import DistantLightCfg, DomeLightCfg, GroundPlaneCfg
 import isaaclab.envs.mdp as mdp
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers import ObservationTermCfg as ObsTerm
@@ -20,27 +20,28 @@ import go2.go2_ctrl as go2_ctrl
 @configclass
 class Go2SimCfg(InteractiveSceneCfg):
     # ground plane
-    ground = AssetBaseCfg(
+    ground = GroundPlaneCfg(
         prim_path="/World/ground",
-        spawn=sim_utils.GroundPlaneCfg(color=(0.1, 0.1, 0.1), size=(300.0, 300.0)),
-        init_state=AssetBaseCfg.InitialStateCfg(
-            pos=(0, 0, 1e-4)
-        )
+        color=(0.1, 0.1, 0.1),
+        size=(300.0, 300.0),
+        position=(0, 0, 1e-4)
     )
     
     # lights
     # Lights
-    light = AssetBaseCfg(
+    light = DistantLightCfg(
         prim_path="/World/Light",
-        spawn=sim_utils.DistantLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
+        color=(0.75, 0.75, 0.75),
+        intensity=3000.0,
     )
-    sky_light = AssetBaseCfg(
+    sky_light = DomeLightCfg(
         prim_path="/World/DomeLight",
-        spawn=sim_utils.DomeLightCfg(color=(0.9, 0.9, 0.9), intensity=500.0),
+        color=(0.9, 0.9, 0.9),
+        intensity=500.0,
     )
-    # dome_light = AssetBaseCfg(
+    # dome_light = DomeLightCfg(
     #     prim_path="/World/DomeLight",
-    #     spawn=sim_utils.DomeLightCfg(color=(0.9, 0.9, 0.9), intensity=500.0),
+    #     color=(0.9, 0.9, 0.9), intensity=500.0,
     # )
 
     # Go2 Robot
@@ -56,6 +57,23 @@ class Go2SimCfg(InteractiveSceneCfg):
         pattern_cfg=patterns.GridPatternCfg(resolution=0.1, size=[1.6, 1.0]), 
         debug_vis=False,
         mesh_prim_paths=["/World/ground"],
+    )
+
+    # front camera
+    front_camera = CameraCfg(
+        prim_path="{ENV_REGEX_NS}/Go2/base/front_cam",
+        offset=CameraCfg.OffsetCfg(pos=(0.4, 0.0, 0.2), rot=(0.5, -0.5, 0.5, -0.5)),
+        spawn=None,
+        width=640,
+        height=480,
+    )
+
+    # lidar
+    lidar = LidarCfg(
+        prim_path="{ENV_REGEX_NS}/Go2/base/lidar",
+        offset=LidarCfg.OffsetCfg(pos=(0.2, 0.0, 0.2), rot=(1.0, 0.0, 0.0, 0.0)),
+        spawn=None,
+        config="Hesai_XT32_SD10",
     )
 
 @configclass

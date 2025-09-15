@@ -19,3 +19,12 @@ sim_app:
   width: 1280
   height: 720
   hide_ui: False
+
+ros:
+  odom_topic: "unitree_go2/odom"
+  pose_topic: "unitree_go2/pose"
+  lidar_topic: "unitree_go2/lidar/point_cloud"
+  color_image_topic: "unitree_go2/front_cam/color_image"
+  depth_image_topic: "unitree_go2/front_cam/depth_image"
+  semantic_segmentation_topic: "unitree_go2/front_cam/semantic_segmentation_image"
+  cmd_vel_topic: "unitree_go2/cmd_vel"

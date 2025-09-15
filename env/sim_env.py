@@ -1,12 +1,9 @@
-from isaacsim.core.utils.prims import define_prim, get_prim_at_path
-try:
-    import isaacsim.storage.native as nucleus_utils
-except ModuleNotFoundError:
-    import isaacsim.core.utils.nucleus as nucleus_utils
-from isaaclab.terrains import TerrainImporterCfg, TerrainImporter
-from isaaclab.terrains import TerrainGeneratorCfg
-from env.terrain_cfg import HfUniformDiscreteObstaclesTerrainCfg
+from isaaclab.sim.spawners import SpawnerCfg, spawn_spawner_from_spec
+from isaaclab.sim.schemas import UsdFileCfg
+from isaaclab.terrains import TerrainGeneratorCfg,HfUniformDiscreteObstaclesTerrainCfg
 import omni.replicator.core as rep
+from isaaclab.utils.assets import get_assets_root_path
+
 
 def add_semantic_label():
     ground_plane = rep.get.prims("/World/GroundPlane")
@@ -17,10 +14,7 @@ def add_semantic_label():
 def create_obstacle_sparse_env():
     add_semantic_label()
     # Terrain
-    terrain = TerrainImporterCfg(
-        prim_path="/World/obstacleTerrain",
-        terrain_type="generator",
-        terrain_generator=TerrainGeneratorCfg(
+    terrain_cfg = TerrainGeneratorCfg(
             seed=0,
             size=(50, 50),
             color_scheme="height",
@@ -34,18 +28,18 @@ def create_obstacle_sparse_env():
                 border_width=5,
                 avoid_positions=[[0, 0]]
             )},
-        ),
-        visual_material=None,     
+        )
+
+    terrain_spawner_cfg = SpawnerCfg(
+        prim_path="/World/obstacleTerrain",
+        spawn=terrain_cfg,
     )
-    TerrainImporter(terrain) 
+    spawn_spawner_from_spec(terrain_spawner_cfg)
 
 def create_obstacle_medium_env():
     add_semantic_label()
     # Terrain
-    terrain = TerrainImporterCfg(
-        prim_path="/World/obstacleTerrain",
-        terrain_type="generator",
-        terrain_generator=TerrainGeneratorCfg(
+    terrain_cfg = TerrainGeneratorCfg(
             seed=0,
             size=(50, 50),
             color_scheme="height",
@@ -54,24 +48,24 @@ def create_obstacle_medium_env():
                 size=(50, 50),
                 obstacle_width_range=(0.5, 1.0),
                 obstacle_height_range=(1.0, 2.0),
-                num_obstacles=200 ,
+                num_obstacles=200,
                 obstacles_distance=2.0,
                 border_width=5,
                 avoid_positions=[[0, 0]]
             )},
-        ),
-        visual_material=None,     
+        )
+
+    terrain_spawner_cfg = SpawnerCfg(
+        prim_path="/World/obstacleTerrain",
+        spawn=terrain_cfg,
     )
-    TerrainImporter(terrain) 
+    spawn_spawner_from_spec(terrain_spawner_cfg)
 
 
 def create_obstacle_dense_env():
     add_semantic_label()
     # Terrain
-    terrain = TerrainImporterCfg(
-        prim_path="/World/obstacleTerrain",
-        terrain_type="generator",
-        terrain_generator=TerrainGeneratorCfg(
+    terrain_cfg = TerrainGeneratorCfg(
             seed=0,
             size=(50, 50),
             color_scheme="height",
@@ -85,55 +79,77 @@ def create_obstacle_dense_env():
                 border_width=5,
                 avoid_positions=[[0, 0]]
             )},
-        ),
-        visual_material=None,     
+        )
+
+    terrain_spawner_cfg = SpawnerCfg(
+        prim_path="/World/obstacleTerrain",
+        spawn=terrain_cfg,
     )
-    TerrainImporter(terrain) 
+    spawn_spawner_from_spec(terrain_spawner_cfg)
 
 def create_warehouse_env():
     add_semantic_label()
-    assets_root_path = nucleus_utils.get_assets_root_path()
-    prim = get_prim_at_path("/World/Warehouse")
-    prim = define_prim("/World/Warehouse", "Xform")
-    asset_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/warehouse.usd"
-    prim.GetReferences().AddReference(asset_path)
+    assets_root_path = get_assets_root_path()
+    usd_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/warehouse.usd"
+    warehouse_cfg = UsdFileCfg(usd_path=usd_path)
+    warehouse_spawner_cfg = SpawnerCfg(
+        prim_path="/World/Warehouse",
+        spawn=warehouse_cfg,
+    )
+    spawn_spawner_from_spec(warehouse_spawner_cfg)
+
 
 def create_warehouse_forklifts_env():
     add_semantic_label()
-    assets_root_path = nucleus_utils.get_assets_root_path()
-    prim = get_prim_at_path("/World/Warehouse")
-    prim = define_prim("/World/Warehouse", "Xform")
-    asset_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd"
-    prim.GetReferences().AddReference(asset_path)
+    assets_root_path = get_assets_root_path()
+    usd_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd"
+    warehouse_cfg = UsdFileCfg(usd_path=usd_path)
+    warehouse_spawner_cfg = SpawnerCfg(
+        prim_path="/World/Warehouse",
+        spawn=warehouse_cfg,
+    )
+    spawn_spawner_from_spec(warehouse_spawner_cfg)
 
 def create_warehouse_shelves_env():
     add_semantic_label()
-    assets_root_path = nucleus_utils.get_assets_root_path()
-    prim = get_prim_at_path("/World/Warehouse")
-    prim = define_prim("/World/Warehouse", "Xform")
-    asset_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd"
-    prim.GetReferences().AddReference(asset_path)
+    assets_root_path = get_assets_root_path()
+    usd_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd"
+    warehouse_cfg = UsdFileCfg(usd_path=usd_path)
+    warehouse_spawner_cfg = SpawnerCfg(
+        prim_path="/World/Warehouse",
+        spawn=warehouse_cfg,
+    )
+    spawn_spawner_from_spec(warehouse_spawner_cfg)
 
 def create_full_warehouse_env():
     add_semantic_label()
-    assets_root_path = nucleus_utils.get_assets_root_path()
-    prim = get_prim_at_path("/World/Warehouse")
-    prim = define_prim("/World/Warehouse", "Xform")
-    asset_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/full_warehouse.usd"
-    prim.GetReferences().AddReference(asset_path)
+    assets_root_path = get_assets_root_path()
+    usd_path = assets_root_path+"/Isaac/Environments/Simple_Warehouse/full_warehouse.usd"
+    warehouse_cfg = UsdFileCfg(usd_path=usd_path)
+    warehouse_spawner_cfg = SpawnerCfg(
+        prim_path="/World/Warehouse",
+        spawn=warehouse_cfg,
+    )
+    spawn_spawner_from_spec(warehouse_spawner_cfg)
 
 def create_hospital_env():
     add_semantic_label()
-    assets_root_path = nucleus_utils.get_assets_root_path()
-    prim = get_prim_at_path("/World/Hospital")
-    prim = define_prim("/World/Hospital", "Xform")
-    asset_path = assets_root_path+"/Isaac/Environments/Hospital/hospital.usd"
-    prim.GetReferences().AddReference(asset_path)
+    assets_root_path = get_assets_root_path()
+    usd_path = assets_root_path+"/Isaac/Environments/Hospital/hospital.usd"
+    hospital_cfg = UsdFileCfg(usd_path=usd_path)
+    hospital_spawner_cfg = SpawnerCfg(
+        prim_path="/World/Hospital",
+        spawn=hospital_cfg,
+    )
+    spawn_spawner_from_spec(hospital_spawner_cfg)
 
 def create_office_env():
     add_semantic_label()
-    assets_root_path = nucleus_utils.get_assets_root_path()
-    prim = get_prim_at_path("/World/Office")
-    prim = define_prim("/World/Office", "Xform")
-    asset_path = assets_root_path+"/Isaac/Environments/Office/office.usd"
-    prim.GetReferences().AddReference(asset_path)
+    assets_root_path = get_assets_root_path()
+    usd_path = assets_root_path+"/Isaac/Environments/Office/office.usd"
+    office_cfg = UsdFileCfg(usd_path=usd_path)
+    office_spawner_cfg = SpawnerCfg(
+        prim_path="/World/Office",
+        spawn=office_cfg,
+    )
+    spawn_spawner_from_spec(office_spawner_cfg)
