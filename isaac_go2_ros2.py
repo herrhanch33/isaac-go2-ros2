@@ -62,8 +62,12 @@ def run_simulator(cfg):
 
     # Sensor setup
     sm = go2_sensors.SensorManager(cfg.num_envs)
-    lidar_annotators = sm.add_rtx_lidar()
-    cameras = sm.add_camera(cfg.freq)
+    lidar_annotators = []
+    if cfg.sensor.enable_lidar:
+        lidar_annotators = sm.add_rtx_lidar()
+    cameras = []
+    if cfg.sensor.enable_camera:
+        cameras = sm.add_camera(cfg.freq)
 
     # Keyboard control
     system_input = carb.input.acquire_input_interface()
